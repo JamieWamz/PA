@@ -20,8 +20,7 @@ object DatabaseFactory {
             "pa-encrypted.db",
         )
             .openHelperFactory(factory)
-            .fallbackToDestructiveMigrationOnDowngrade()
+            .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .build()
     }
 }
-
