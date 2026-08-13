@@ -17,6 +17,7 @@ import com.jamiewamz.pa.feature.ai.UsageSummaryProvider
 import com.jamiewamz.pa.feature.focus.FocusAutomationManager
 import com.jamiewamz.pa.feature.finance.ContactNameResolver
 import com.jamiewamz.pa.feature.finance.TransactionContactEnricher
+import com.jamiewamz.pa.feature.finance.LedgerExporter
 import com.jamiewamz.pa.feature.notifications.NotificationIngestor
 import com.jamiewamz.pa.feature.notifications.SmsHistoryImporter
 
@@ -32,6 +33,7 @@ class AppContainer(context: Context) {
     val transactionContactEnricher by lazy {
         TransactionContactEnricher(ledgerRepository, contactNameResolver)
     }
+    val ledgerExporter by lazy { LedgerExporter(appContext) }
     val notificationIngestor by lazy {
         NotificationIngestor(notificationRepository, ledgerRepository, contactNameResolver)
     }

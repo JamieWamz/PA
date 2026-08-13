@@ -1,5 +1,6 @@
 package com.jamiewamz.pa.ui
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -13,6 +14,7 @@ import com.jamiewamz.pa.core.settings.AppSettings
 import com.jamiewamz.pa.core.settings.ThemeMode
 import com.jamiewamz.pa.feature.ai.AiGenerationResult
 import com.jamiewamz.pa.feature.notifications.SmsImportSummary
+import com.jamiewamz.pa.feature.finance.LedgerExportFormat
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -162,6 +164,14 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
                 }
             }
             .onFailure { _message.value = it.message ?: "Could not match transaction contacts" }
+    }
+
+    fun exportLedger(destination: Uri, format: LedgerExportFormat) = viewModelScope.launch {
+        container.ledgerExporter.export(destination, format, transactions.value)
+            .onSuccess { count ->
+                _message.value = "$count transactions exported as ${format.name}"
+            }
+            .onFailure { _message.value = it.message ?: "Could not export the ledger" }
     }
 
     fun startFocus(title: String, minutes: Int, packageText: String) = viewModelScope.launch {

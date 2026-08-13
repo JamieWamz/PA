@@ -1,5 +1,7 @@
 package com.jamiewamz.pa.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -20,6 +23,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButton
@@ -36,10 +40,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.jamiewamz.pa.core.database.TransactionDirection
 import com.jamiewamz.pa.core.database.TransactionEntity
+import com.jamiewamz.pa.feature.finance.LedgerExportFormat
 import com.jamiewamz.pa.ui.FinanceSummary
 import com.jamiewamz.pa.ui.components.EmptyState
 import com.jamiewamz.pa.ui.components.formatDateTime
 import com.jamiewamz.pa.ui.components.formatMoney
+import java.time.LocalDate
 
 @Composable
 fun LedgerScreen(
@@ -47,10 +53,39 @@ fun LedgerScreen(
     summary: FinanceSummary,
     onAdd: (String, String, TransactionDirection, String, String) -> Unit,
     onDelete: (String) -> Unit,
+    onExport: (android.net.Uri, LedgerExportFormat) -> Unit,
 ) {
     var showAdd by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<TransactionEntity?>(null) }
+    var showExport by remember { mutableStateOf(false) }
+    val exportDate = remember { LocalDate.now().toString() }
+    val pdfLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(LedgerExportFormat.PDF.mimeType),
+    ) { uri -> uri?.let { onExport(it, LedgerExportFormat.PDF) } }
+    val csvLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(LedgerExportFormat.CSV.mimeType),
+    ) { uri -> uri?.let { onExport(it, LedgerExportFormat.CSV) } }
     Column {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column {
+                Text("This month", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "${transactions.size} saved transactions",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            OutlinedButton(
+                onClick = { showExport = true },
+                enabled = transactions.isNotEmpty(),
+            ) {
+                Icon(Icons.Outlined.FileDownload, contentDescription = null)
+                Text("  Export")
+            }
+        }
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -123,6 +158,36 @@ fun LedgerScreen(
         ) {
             Icon(Icons.Outlined.Add, contentDescription = "Add transaction")
         }
+    }
+
+    if (showExport) {
+        AlertDialog(
+            onDismissRequest = { showExport = false },
+            title = { Text("Export transaction history") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Choose a format. Android will ask where to save the file.")
+                    OutlinedButton(
+                        onClick = {
+                            showExport = false
+                            pdfLauncher.launch("PA-transactions-$exportDate.pdf")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("PDF statement") }
+                    OutlinedButton(
+                        onClick = {
+                            showExport = false
+                            csvLauncher.launch("PA-transactions-$exportDate.csv")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("CSV spreadsheet") }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showExport = false }) { Text("Cancel") }
+            },
+        )
     }
 
     if (showAdd) {
@@ -230,4 +295,3 @@ private fun AddTransactionDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
-

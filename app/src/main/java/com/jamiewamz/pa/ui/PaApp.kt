@@ -188,6 +188,7 @@ private fun MainContent(viewModel: MainViewModel) {
                     summary = summary,
                     onAdd = viewModel::addManualTransaction,
                     onDelete = viewModel::deleteTransaction,
+                    onExport = viewModel::exportLedger,
                 )
                 Destination.AI -> InsightsScreen(
                     insights = insights,

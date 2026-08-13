@@ -4,6 +4,9 @@ PA is a private, local-first Android manager for a Samsung Galaxy S21+. It
 combines an encrypted personal ledger, notification inbox, focus automation,
 biometric application lock, and offline Google LiteRT-LM briefings.
 
+The encrypted ledger can be exported on demand as a paginated PDF statement or
+standards-compatible CSV through Android's system file picker.
+
 ## Download
 
 [**⬇ Download PA v0.1.0 APK**](https://github.com/JamieWamz/PA/raw/refs/heads/main/PA-v0.1.0-sideload.apk)
