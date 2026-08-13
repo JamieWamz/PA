@@ -19,7 +19,8 @@ work offline; AI generation becomes available in builds containing the licensed
 
 ## Principles
 
-- No network permission, analytics, advertising, telemetry, or cloud sync.
+- Internet capability is available, but there is no analytics, advertising,
+  telemetry, automatic upload, or cloud sync.
 - SQLCipher-encrypted Room database with a random key wrapped by Android
   Keystore.
 - Typed and allow-listed root operations; arbitrary shell text never crosses
@@ -28,6 +29,8 @@ work offline; AI generation becomes available in builds containing the licensed
 - Existing SMS import is separately opt-in, read-only, bounded to 2,000 received
   messages, and deduplicated in the encrypted database. Android or the device
   installer may refuse this restricted permission.
+- Contacts access is opt-in and used only to attach local names to phone numbers
+  found in mobile-money transaction alerts.
 - AI inference is offline. The user supplies a license-compatible LiteRT-LM
   `.litertlm` asset before producing a release build.
 

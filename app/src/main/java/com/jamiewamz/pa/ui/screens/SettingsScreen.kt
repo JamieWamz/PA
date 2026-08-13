@@ -1,10 +1,14 @@
 package com.jamiewamz.pa.ui.screens
 
+import android.Manifest
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Process
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -40,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.jamiewamz.pa.BuildConfig
@@ -56,14 +61,23 @@ fun SettingsScreen(
     onLockTimeoutChanged: (Long) -> Unit,
     onThemeChanged: (ThemeMode) -> Unit,
     onDailyBriefingChanged: (Boolean, Int) -> Unit,
+    onContactsGranted: () -> Unit,
     onCheckRoot: () -> Unit,
 ) {
     val context = LocalContext.current
     var notificationAccess by remember { mutableStateOf(hasNotificationAccess(context)) }
     var usageAccess by remember { mutableStateOf(hasUsageAccess(context)) }
+    var contactsAccess by remember { mutableStateOf(hasContactsAccess(context)) }
+    val contactsPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        contactsAccess = granted
+        if (granted) onContactsGranted()
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         notificationAccess = hasNotificationAccess(context)
         usageAccess = hasUsageAccess(context)
+        contactsAccess = hasContactsAccess(context)
     }
 
     LazyColumn(
@@ -153,8 +167,15 @@ fun SettingsScreen(
                     granted = usageAccess,
                     onClick = { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) },
                 )
+                PermissionRow(
+                    title = "Contacts for transaction names",
+                    granted = contactsAccess,
+                    onClick = {
+                        contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+                    },
+                )
                 Text(
-                    "PA has no INTERNET permission. Captured data remains in the encrypted local database.",
+                    "Internet access is available, but PA has no telemetry or cloud sync. Captured data remains in the encrypted local database.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -262,6 +283,11 @@ private fun hasNotificationAccess(context: Context): Boolean =
 private fun hasUsageAccess(context: Context): Boolean = context.getSystemService(AppOpsManager::class.java)
     .checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) ==
     AppOpsManager.MODE_ALLOWED
+
+private fun hasContactsAccess(context: Context): Boolean = ContextCompat.checkSelfPermission(
+    context,
+    Manifest.permission.READ_CONTACTS,
+) == PackageManager.PERMISSION_GRANTED
 
 private fun formatHour(hour: Int): String {
     val normalized = hour.coerceIn(0, 23)

@@ -152,6 +152,18 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         _message.value = "Transaction deleted"
     }
 
+    fun enrichTransactionContacts() = viewModelScope.launch {
+        runCatching { container.transactionContactEnricher.enrich(transactions.value) }
+            .onSuccess { count ->
+                _message.value = if (count == 0) {
+                    "No mobile-money contacts needed updating"
+                } else {
+                    "$count transaction ${if (count == 1) "name" else "names"} updated"
+                }
+            }
+            .onFailure { _message.value = it.message ?: "Could not match transaction contacts" }
+    }
+
     fun startFocus(title: String, minutes: Int, packageText: String) = viewModelScope.launch {
         val packages = packageText.split(',', '\n')
             .map(String::trim)

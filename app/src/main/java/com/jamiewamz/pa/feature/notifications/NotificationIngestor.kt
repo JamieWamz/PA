@@ -5,6 +5,7 @@ import com.jamiewamz.pa.core.database.TransactionEntity
 import com.jamiewamz.pa.data.repository.LedgerRepository
 import com.jamiewamz.pa.data.repository.NotificationRepository
 import com.jamiewamz.pa.feature.finance.TransactionParser
+import com.jamiewamz.pa.feature.finance.CounterpartyResolver
 import java.nio.charset.StandardCharsets
 import java.util.UUID
 
@@ -17,6 +18,7 @@ data class IngestionResult(
 class NotificationIngestor(
     private val notifications: NotificationRepository,
     private val ledger: LedgerRepository,
+    private val counterpartyResolver: CounterpartyResolver,
 ) {
     suspend fun ingest(
         notification: AggregatedNotificationEntity,
@@ -27,13 +29,15 @@ class NotificationIngestor(
         val inserted = notifications.store(item)
         if (!inserted || parsed == null) return IngestionResult(inserted, false)
 
+        val resolved = counterpartyResolver.resolve(parsed.counterparty)
+            ?: counterpartyResolver.resolve(parsed.note)
         val transactionInserted = ledger.addIfAbsent(
             TransactionEntity(
                 id = stableUuid(item.stableKey),
                 amountMinor = parsed.amountMinor,
                 currency = parsed.currency,
                 direction = parsed.direction,
-                counterparty = parsed.counterparty,
+                counterparty = resolved?.ledgerLabel ?: parsed.counterparty,
                 note = parsed.note,
                 occurredAt = item.postedAt,
                 createdAt = System.currentTimeMillis(),

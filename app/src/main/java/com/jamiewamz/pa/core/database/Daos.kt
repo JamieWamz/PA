@@ -60,6 +60,9 @@ interface TransactionDao {
 
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("UPDATE transactions SET counterparty = :counterparty WHERE id = :id")
+    suspend fun updateCounterparty(id: String, counterparty: String)
 }
 
 @Dao

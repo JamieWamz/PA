@@ -22,6 +22,8 @@
 - WhatsApp and email do not expose supported APIs for reading their private
   history. PA indexes their visible and future notifications, but does not copy
   or bypass those apps' sandboxed databases.
+- Grant **Contacts** in PA Settings to replace mobile-money phone numbers with
+  matching names from the device address book. PA does not upload contacts.
 
 Root automation cannot root a device and does not bypass Android or Samsung
 security controls. The user is responsible for the device's root solution and

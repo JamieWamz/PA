@@ -27,6 +27,8 @@ class LedgerRepository(private val dao: TransactionDao) {
     suspend fun add(item: TransactionEntity) = dao.upsert(item)
     suspend fun addIfAbsent(item: TransactionEntity): Boolean = dao.insert(item) != -1L
     suspend fun delete(id: String) = dao.delete(id)
+    suspend fun updateCounterparty(id: String, counterparty: String) =
+        dao.updateCounterparty(id, counterparty)
     suspend fun since(timestamp: Long) = dao.since(timestamp)
 }
 
@@ -41,4 +43,3 @@ class InsightRepository(private val dao: AiInsightDao) {
     suspend fun save(item: AiInsightEntity) = dao.upsert(item)
     suspend fun dismiss(id: String) = dao.dismiss(id)
 }
-

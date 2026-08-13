@@ -203,6 +203,7 @@ private fun MainContent(viewModel: MainViewModel) {
                     onLockTimeoutChanged = viewModel::setLockTimeout,
                     onThemeChanged = viewModel::setTheme,
                     onDailyBriefingChanged = viewModel::setDailyBriefing,
+                    onContactsGranted = viewModel::enrichTransactionContacts,
                     onCheckRoot = viewModel::checkRoot,
                 )
             }
