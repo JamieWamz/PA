@@ -2,10 +2,14 @@ package com.jamiewamz.pa
 
 import android.content.Context
 import com.jamiewamz.pa.core.database.DatabaseFactory
+import com.jamiewamz.pa.core.security.AppLockController
+import com.jamiewamz.pa.core.settings.SettingsRepository
 import com.jamiewamz.pa.data.repository.FocusRepository
 import com.jamiewamz.pa.data.repository.InsightRepository
 import com.jamiewamz.pa.data.repository.LedgerRepository
 import com.jamiewamz.pa.data.repository.NotificationRepository
+import com.jamiewamz.pa.feature.root.RootAutomationManager
+import com.jamiewamz.pa.feature.root.RootShell
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -17,5 +21,9 @@ class AppContainer(context: Context) {
     val ledgerRepository by lazy { LedgerRepository(database.transactionDao()) }
     val focusRepository by lazy { FocusRepository(database.focusSessionDao()) }
     val insightRepository by lazy { InsightRepository(database.aiInsightDao()) }
+    val settingsRepository by lazy { SettingsRepository(appContext) }
+    val appLockController by lazy { AppLockController() }
+    val rootAutomationManager by lazy {
+        RootAutomationManager(appContext.packageName, RootShell())
+    }
 }
-
