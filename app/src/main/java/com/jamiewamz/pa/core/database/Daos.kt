@@ -13,7 +13,7 @@ interface NotificationDao {
     suspend fun insert(item: AggregatedNotificationEntity): Long
 
     @Query("SELECT * FROM notifications ORDER BY postedAt DESC LIMIT :limit")
-    fun observeRecent(limit: Int = 200): Flow<List<AggregatedNotificationEntity>>
+    fun observeRecent(limit: Int = 2_000): Flow<List<AggregatedNotificationEntity>>
 
     @Query("SELECT * FROM notifications WHERE postedAt >= :since ORDER BY postedAt DESC LIMIT :limit")
     suspend fun since(since: Long, limit: Int = 100): List<AggregatedNotificationEntity>

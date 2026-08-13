@@ -265,7 +265,7 @@ private fun PermissionRow(title: String, granted: Boolean, onClick: () -> Unit) 
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
                 if (granted) "Granted" else "Not granted",

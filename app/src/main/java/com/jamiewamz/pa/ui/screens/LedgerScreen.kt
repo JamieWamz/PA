@@ -15,11 +15,14 @@ import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FileDownload
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +61,19 @@ fun LedgerScreen(
     var showAdd by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<TransactionEntity?>(null) }
     var showExport by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var directionFilter by remember { mutableStateOf<TransactionDirection?>(null) }
+    val normalizedQuery = query.trim()
+    val filteredTransactions = transactions.filter { transaction ->
+        (directionFilter == null || transaction.direction == directionFilter) &&
+            (
+                normalizedQuery.isBlank() ||
+                    transaction.counterparty.contains(normalizedQuery, ignoreCase = true) ||
+                    transaction.note.contains(normalizedQuery, ignoreCase = true) ||
+                    transaction.currency.contains(normalizedQuery, ignoreCase = true) ||
+                    transaction.amountMinor.toString().contains(normalizedQuery)
+                )
+    }
     val exportDate = remember { LocalDate.now().toString() }
     val pdfLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(LedgerExportFormat.PDF.mimeType),
@@ -103,10 +119,55 @@ fun LedgerScreen(
                 positive = false,
             )
         }
-        if (transactions.isEmpty()) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it.take(120) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            label = { Text("Search ledger") },
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Outlined.Search, null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Outlined.Close, "Clear search")
+                    }
+                }
+            },
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = directionFilter == null,
+                onClick = { directionFilter = null },
+                label = { Text("All") },
+            )
+            FilterChip(
+                selected = directionFilter == TransactionDirection.INCOME,
+                onClick = { directionFilter = TransactionDirection.INCOME },
+                label = { Text("Income") },
+            )
+            FilterChip(
+                selected = directionFilter == TransactionDirection.EXPENSE,
+                onClick = { directionFilter = TransactionDirection.EXPENSE },
+                label = { Text("Expenses") },
+            )
+        }
+        Text(
+            "${filteredTransactions.size} of ${transactions.size} transactions",
+            modifier = Modifier.padding(horizontal = 16.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (filteredTransactions.isEmpty()) {
             EmptyState(
-                title = "No transactions",
-                message = "Add one manually or let transaction SMS alerts populate the ledger.",
+                title = if (transactions.isEmpty()) "No transactions" else "No matching transactions",
+                message = if (transactions.isEmpty()) {
+                    "Add one manually or let transaction SMS alerts populate the ledger."
+                } else {
+                    "Try a different search term or direction filter."
+                },
                 icon = Icons.Outlined.AccountBalanceWallet,
             )
         } else {
@@ -115,7 +176,7 @@ fun LedgerScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(transactions, key = { it.id }) { item ->
+                items(filteredTransactions, key = { it.id }) { item ->
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
@@ -154,7 +215,7 @@ fun LedgerScreen(
         }
         FloatingActionButton(
             onClick = { showAdd = true },
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.align(androidx.compose.ui.Alignment.End).padding(20.dp),
         ) {
             Icon(Icons.Outlined.Add, contentDescription = "Add transaction")
         }

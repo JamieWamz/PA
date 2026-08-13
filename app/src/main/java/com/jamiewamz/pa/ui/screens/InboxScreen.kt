@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -25,6 +27,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,8 +58,17 @@ fun InboxScreen(
     onMarkRead: (String) -> Unit,
 ) {
     var filter by remember { mutableStateOf<NotificationSource?>(null) }
-    val filtered = filter?.let { source -> notifications.filter { it.source == source } }
-        ?: notifications
+    var query by remember { mutableStateOf("") }
+    val normalizedQuery = query.trim()
+    val filtered = notifications.filter { item ->
+        (filter == null || item.source == filter) &&
+            (
+                normalizedQuery.isBlank() ||
+                    item.sender.contains(normalizedQuery, ignoreCase = true) ||
+                    item.title.contains(normalizedQuery, ignoreCase = true) ||
+                    item.body.contains(normalizedQuery, ignoreCase = true)
+                )
+    }
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
     var showSmsRationale by remember { mutableStateOf(false) }
@@ -79,6 +92,21 @@ fun InboxScreen(
                 }
             },
         )
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it.take(120) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            label = { Text("Search indexed messages") },
+            singleLine = true,
+            leadingIcon = { androidx.compose.material3.Icon(Icons.Outlined.Search, null) },
+            trailingIcon = {
+                if (query.isNotEmpty()) {
+                    IconButton(onClick = { query = "" }) {
+                        androidx.compose.material3.Icon(Icons.Outlined.Close, "Clear search")
+                    }
+                }
+            },
+        )
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -92,14 +120,25 @@ fun InboxScreen(
                 )
             }
         }
+        Text(
+            "${filtered.size} of ${notifications.size} messages",
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (filtered.isEmpty()) {
             EmptyState(
-                title = "Nothing here yet",
-                message = "Grant notification access in Settings. Long-press a message to mark it read.",
+                title = if (notifications.isEmpty()) "Nothing here yet" else "No matching messages",
+                message = if (notifications.isEmpty()) {
+                    "Grant notification access in Settings or import existing SMS history."
+                } else {
+                    "Try a different search term or source filter."
+                },
                 icon = Icons.Outlined.Inbox,
             )
         } else {
             LazyColumn(
+                modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
