@@ -14,6 +14,7 @@ import com.jamiewamz.pa.feature.ai.AiContextSynthesizer
 import com.jamiewamz.pa.feature.ai.AiManager
 import com.jamiewamz.pa.feature.ai.MediaPipeLocalAiEngine
 import com.jamiewamz.pa.feature.ai.UsageSummaryProvider
+import com.jamiewamz.pa.feature.focus.FocusAutomationManager
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -41,5 +42,8 @@ class AppContainer(context: Context) {
             synthesizer = AiContextSynthesizer(),
             engine = localAiEngine,
         )
+    }
+    val focusAutomationManager by lazy {
+        FocusAutomationManager(appContext, focusRepository, rootAutomationManager)
     }
 }
