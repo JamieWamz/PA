@@ -39,6 +39,12 @@ android {
                 "proguard-rules.pro",
             )
         }
+        create("sideload") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            versionNameSuffix = "-sideload"
+            matchingFallbacks += listOf("release")
+        }
     }
 
     compileOptions {
