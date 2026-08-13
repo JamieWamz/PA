@@ -9,7 +9,20 @@
 6. Exempt PA from Samsung battery optimization if scheduled daily briefings or
    continuous notification capture are important.
 
+## Existing-message indexing
+
+- Open **Unified inbox** and choose **Import SMS history** to request a one-time,
+  read-only import of up to the latest 2,000 received text messages. Imported
+  content is deduplicated and stored only in PA's encrypted database.
+- Android classifies `READ_SMS` as installer-restricted. Samsung may refuse the
+  permission for a sideloaded app; if so, PA continues to capture notifications
+  without the historical SMS import.
+- When notification access connects, PA immediately indexes supported alerts
+  still visible in the notification tray, then captures future alerts.
+- WhatsApp and email do not expose supported APIs for reading their private
+  history. PA indexes their visible and future notifications, but does not copy
+  or bypass those apps' sandboxed databases.
+
 Root automation cannot root a device and does not bypass Android or Samsung
 security controls. The user is responsible for the device's root solution and
 its allow-list.
-

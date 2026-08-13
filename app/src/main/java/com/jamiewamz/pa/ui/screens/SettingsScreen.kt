@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.jamiewamz.pa.BuildConfig
 import com.jamiewamz.pa.core.settings.AppSettings
 import com.jamiewamz.pa.core.settings.ThemeMode
 import com.jamiewamz.pa.ui.RootStatus
@@ -183,7 +184,7 @@ fun SettingsScreen(
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("PA 0.1.0", style = MaterialTheme.typography.titleSmall)
+                    Text("PA ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
                     Text(
                         "Offline-first personal manager · arm64 build",
                         style = MaterialTheme.typography.bodySmall,

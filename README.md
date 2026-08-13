@@ -25,6 +25,9 @@ work offline; AI generation becomes available in builds containing the licensed
 - Typed and allow-listed root operations; arbitrary shell text never crosses
   the UI boundary.
 - Notification access is opt-in and content stays on device.
+- Existing SMS import is separately opt-in, read-only, bounded to 2,000 received
+  messages, and deduplicated in the encrypted database. Android or the device
+  installer may refuse this restricted permission.
 - AI inference is offline. The user supplies a license-compatible LiteRT-LM
   `.litertlm` asset before producing a release build.
 

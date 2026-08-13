@@ -15,7 +15,7 @@ interface NotificationDao {
     @Query("SELECT * FROM notifications ORDER BY postedAt DESC LIMIT :limit")
     fun observeRecent(limit: Int = 200): Flow<List<AggregatedNotificationEntity>>
 
-    @Query("SELECT * FROM notifications WHERE capturedAt >= :since ORDER BY postedAt DESC LIMIT :limit")
+    @Query("SELECT * FROM notifications WHERE postedAt >= :since ORDER BY postedAt DESC LIMIT :limit")
     suspend fun since(since: Long, limit: Int = 100): List<AggregatedNotificationEntity>
 
     @Query("SELECT COUNT(*) FROM notifications WHERE isRead = 0")
@@ -88,4 +88,3 @@ interface AiInsightDao {
     @Query("DELETE FROM ai_insights WHERE createdAt < :before")
     suspend fun deleteOlderThan(before: Long): Int
 }
-

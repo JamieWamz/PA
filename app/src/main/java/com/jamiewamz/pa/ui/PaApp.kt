@@ -111,6 +111,7 @@ private fun MainContent(viewModel: MainViewModel) {
     val unread by viewModel.unreadCount.collectAsStateWithLifecycle()
     val rootStatus by viewModel.rootStatus.collectAsStateWithLifecycle()
     val aiStatus by viewModel.aiStatus.collectAsStateWithLifecycle()
+    val smsImportStatus by viewModel.smsImportStatus.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val haptics = LocalHapticFeedback.current
@@ -175,7 +176,13 @@ private fun MainContent(viewModel: MainViewModel) {
                     focusSessions = focusSessions,
                     onStartFocus = viewModel::startFocus,
                 )
-                Destination.INBOX -> InboxScreen(notifications, viewModel::markNotificationRead)
+                Destination.INBOX -> InboxScreen(
+                    notifications = notifications,
+                    smsImportStatus = smsImportStatus,
+                    onImportSms = viewModel::importSmsHistory,
+                    onSmsPermissionDenied = viewModel::onSmsPermissionDenied,
+                    onMarkRead = viewModel::markNotificationRead,
+                )
                 Destination.LEDGER -> LedgerScreen(
                     transactions = transactions,
                     summary = summary,

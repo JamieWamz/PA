@@ -6,10 +6,6 @@ import android.service.notification.StatusBarNotification
 import com.jamiewamz.pa.PaApplication
 import com.jamiewamz.pa.core.database.AggregatedNotificationEntity
 import com.jamiewamz.pa.core.database.NotificationSource
-import com.jamiewamz.pa.core.database.TransactionEntity
-import com.jamiewamz.pa.feature.finance.TransactionParser
-import java.nio.charset.StandardCharsets
-import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +16,18 @@ class UnifiedNotificationListenerService : NotificationListenerService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        if (sbn == null || sbn.packageName == packageName) return
+        sbn?.let(::capture)
+    }
+
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        runCatching { activeNotifications.orEmpty() }
+            .getOrDefault(emptyArray())
+            .forEach(::capture)
+    }
+
+    private fun capture(sbn: StatusBarNotification) {
+        if (sbn.packageName == packageName) return
         if (!NotificationClassifier.isSupported(sbn.packageName)) return
         if (sbn.notification.flags and Notification.FLAG_ONGOING_EVENT != 0) return
 
@@ -38,11 +45,6 @@ class UnifiedNotificationListenerService : NotificationListenerService() {
 
         val source = NotificationClassifier.classify(sbn.packageName)
         val stableKey = "${sbn.packageName}:${sbn.key}"
-        val parsed = if (source == NotificationSource.SMS) {
-            TransactionParser.parse("$title $body")
-        } else {
-            null
-        }
         val notification = AggregatedNotificationEntity(
             stableKey = stableKey,
             packageName = sbn.packageName,
@@ -52,28 +54,19 @@ class UnifiedNotificationListenerService : NotificationListenerService() {
             body = body.take(MAX_BODY_LENGTH),
             postedAt = sbn.postTime,
             capturedAt = System.currentTimeMillis(),
-            isFinancial = parsed != null,
         )
 
         val container = (application as PaApplication).container
         serviceScope.launch {
             runCatching {
-                val wasInserted = container.notificationRepository.store(notification)
-                if (wasInserted && parsed != null) {
-                    container.ledgerRepository.addIfAbsent(
-                        TransactionEntity(
-                            id = stableUuid(stableKey),
-                            amountMinor = parsed.amountMinor,
-                            currency = parsed.currency,
-                            direction = parsed.direction,
-                            counterparty = parsed.counterparty,
-                            note = parsed.note,
-                            occurredAt = sbn.postTime,
-                            createdAt = System.currentTimeMillis(),
-                            sourceNotificationKey = stableKey,
-                        ),
-                    )
-                }
+                container.notificationIngestor.ingest(
+                    notification = notification,
+                    transactionText = if (source == NotificationSource.SMS) {
+                        "$title $body"
+                    } else {
+                        null
+                    },
+                )
             }
         }
     }
@@ -88,14 +81,9 @@ class UnifiedNotificationListenerService : NotificationListenerService() {
         ?.trim()
         .orEmpty()
 
-    private fun stableUuid(key: String): String = UUID.nameUUIDFromBytes(
-        key.toByteArray(StandardCharsets.UTF_8),
-    ).toString()
-
     private companion object {
         const val MAX_SENDER_LENGTH = 160
         const val MAX_TITLE_LENGTH = 240
         const val MAX_BODY_LENGTH = 4_000
     }
 }
-

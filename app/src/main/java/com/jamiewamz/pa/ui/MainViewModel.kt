@@ -12,6 +12,7 @@ import com.jamiewamz.pa.core.database.TransactionEntity
 import com.jamiewamz.pa.core.settings.AppSettings
 import com.jamiewamz.pa.core.settings.ThemeMode
 import com.jamiewamz.pa.feature.ai.AiGenerationResult
+import com.jamiewamz.pa.feature.notifications.SmsImportSummary
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -34,6 +35,14 @@ sealed interface AiUiStatus {
     data object Generating : AiUiStatus
     data object MissingModel : AiUiStatus
     data class Error(val message: String) : AiUiStatus
+}
+
+sealed interface SmsImportUiStatus {
+    data object Idle : SmsImportUiStatus
+    data object Importing : SmsImportUiStatus
+    data class Complete(val summary: SmsImportSummary) : SmsImportUiStatus
+    data object PermissionDenied : SmsImportUiStatus
+    data class Error(val message: String) : SmsImportUiStatus
 }
 
 class MainViewModel(private val container: AppContainer) : ViewModel() {
@@ -70,11 +79,35 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     val rootStatus = _rootStatus.asStateFlow()
     private val _aiStatus = MutableStateFlow<AiUiStatus>(AiUiStatus.Idle)
     val aiStatus = _aiStatus.asStateFlow()
+    private val _smsImportStatus = MutableStateFlow<SmsImportUiStatus>(SmsImportUiStatus.Idle)
+    val smsImportStatus = _smsImportStatus.asStateFlow()
 
     val isModelBundled: Boolean get() = container.localAiEngine.isModelBundled()
 
     fun markNotificationRead(key: String) = viewModelScope.launch {
         container.notificationRepository.markRead(key)
+    }
+
+    fun importSmsHistory() = viewModelScope.launch {
+        if (_smsImportStatus.value == SmsImportUiStatus.Importing) return@launch
+        _smsImportStatus.value = SmsImportUiStatus.Importing
+        _smsImportStatus.value = runCatching { container.smsHistoryImporter.importLatest() }
+            .fold(
+                onSuccess = SmsImportUiStatus::Complete,
+                onFailure = {
+                    SmsImportUiStatus.Error(
+                        if (it is SecurityException) {
+                            "Android blocked SMS history access. Active and future notifications will still be indexed."
+                        } else {
+                            it.message ?: "Could not import SMS history"
+                        },
+                    )
+                },
+            )
+    }
+
+    fun onSmsPermissionDenied() {
+        _smsImportStatus.value = SmsImportUiStatus.PermissionDenied
     }
 
     fun dismissInsight(id: String) = viewModelScope.launch {

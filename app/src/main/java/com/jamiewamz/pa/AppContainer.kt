@@ -15,6 +15,8 @@ import com.jamiewamz.pa.feature.ai.AiManager
 import com.jamiewamz.pa.feature.ai.LiteRtLmLocalAiEngine
 import com.jamiewamz.pa.feature.ai.UsageSummaryProvider
 import com.jamiewamz.pa.feature.focus.FocusAutomationManager
+import com.jamiewamz.pa.feature.notifications.NotificationIngestor
+import com.jamiewamz.pa.feature.notifications.SmsHistoryImporter
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -24,6 +26,10 @@ class AppContainer(context: Context) {
 
     val notificationRepository by lazy { NotificationRepository(database.notificationDao()) }
     val ledgerRepository by lazy { LedgerRepository(database.transactionDao()) }
+    val notificationIngestor by lazy {
+        NotificationIngestor(notificationRepository, ledgerRepository)
+    }
+    val smsHistoryImporter by lazy { SmsHistoryImporter(appContext, notificationIngestor) }
     val focusRepository by lazy { FocusRepository(database.focusSessionDao()) }
     val insightRepository by lazy { InsightRepository(database.aiInsightDao()) }
     val settingsRepository by lazy { SettingsRepository(appContext) }
