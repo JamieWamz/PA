@@ -11,7 +11,7 @@ biometric application lock, and offline Google LiteRT-LM briefings.
 This is the verified, minified ARM64 sideload build for the Galaxy S21+.
 It is signed with the standard Android debug certificate for personal installation.
 
-**SHA-256:** `db2512b62e3bdcbc1434648e0714a0d5717da653afd6242f22c2eee3ca295217`
+**SHA-256:** `329d0bacb0ce892cb65b29af678a89e428b4c2167be92312112bdd6108e4cf01`
 
 The large LiteRT-LM model is not embedded in this download. All other features
 work offline; AI generation becomes available in builds containing the licensed
