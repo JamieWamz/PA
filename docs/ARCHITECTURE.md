@@ -35,8 +35,7 @@ structured result. PA never accepts raw shell entered by the UI.
 
 ## Model packaging
 
-MediaPipe requires the model on a filesystem path. `AssetModelInstaller` copies
-`assets/models/pa-manager.task` to private no-backup storage, then inference is
+LiteRT-LM requires the model on a filesystem path. `AssetModelInstaller` copies
+`assets/models/pa-manager.litertlm` to private no-backup storage, then inference is
 created lazily. A production model file is intentionally outside Git history
 because of model size and license terms.
-

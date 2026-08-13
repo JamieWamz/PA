@@ -21,9 +21,8 @@ class AssetModelInstaller(private val context: Context) {
     }
 
     private companion object {
-        const val MODEL_FILE = "pa-manager.task"
+        const val MODEL_FILE = "pa-manager.litertlm"
         const val ASSET_PATH = "models/$MODEL_FILE"
         const val MIN_MODEL_BYTES = 50L * 1024 * 1024
     }
 }
-

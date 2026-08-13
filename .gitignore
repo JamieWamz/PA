@@ -3,6 +3,8 @@
 .idea/
 .kotlin/
 local.properties
+.android-sdk/
+.jdk21/
 **/build/
 captures/
 .externalNativeBuild/
@@ -13,4 +15,3 @@ captures/
 app/src/main/assets/models/*.task
 app/src/main/assets/models/*.litertlm
 webServerApiSettings.json
-

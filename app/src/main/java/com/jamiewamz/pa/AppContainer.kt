@@ -12,7 +12,7 @@ import com.jamiewamz.pa.feature.root.RootAutomationManager
 import com.jamiewamz.pa.feature.root.RootShell
 import com.jamiewamz.pa.feature.ai.AiContextSynthesizer
 import com.jamiewamz.pa.feature.ai.AiManager
-import com.jamiewamz.pa.feature.ai.MediaPipeLocalAiEngine
+import com.jamiewamz.pa.feature.ai.LiteRtLmLocalAiEngine
 import com.jamiewamz.pa.feature.ai.UsageSummaryProvider
 import com.jamiewamz.pa.feature.focus.FocusAutomationManager
 
@@ -31,7 +31,7 @@ class AppContainer(context: Context) {
     val rootAutomationManager by lazy {
         RootAutomationManager(appContext.packageName, RootShell())
     }
-    val localAiEngine by lazy { MediaPipeLocalAiEngine(appContext) }
+    val localAiEngine by lazy { LiteRtLmLocalAiEngine(appContext) }
     val aiManager by lazy {
         AiManager(
             notifications = notificationRepository,

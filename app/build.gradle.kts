@@ -45,10 +45,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-        freeCompilerArgs += listOf("-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi")
-    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -62,6 +58,13 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        freeCompilerArgs.add("-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi")
     }
 }
 
@@ -84,15 +87,15 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.1")
     implementation("androidx.navigation:navigation-compose:2.9.0")
-    implementation("androidx.room:room-runtime:2.6.1")
-    implementation("androidx.room:room-ktx:2.6.1")
+    implementation("androidx.room:room-runtime:2.8.4")
+    implementation("androidx.room:room-ktx:2.8.4")
     implementation("androidx.sqlite:sqlite:2.6.2")
     implementation("androidx.work:work-runtime-ktx:2.10.2")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("com.google.mediapipe:tasks-genai:0.10.35")
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.0")
     implementation("net.zetetic:sqlcipher-android:4.17.0@aar")
 
-    ksp("androidx.room:room-compiler:2.6.1")
+    ksp("androidx.room:room-compiler:2.8.4")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
@@ -111,12 +114,12 @@ ksp {
 val verifyBundledModel by tasks.registering {
     group = "verification"
     description = "Ensures release APKs contain a usable offline LLM model."
-    val modelFile = layout.projectDirectory.file("src/main/assets/models/pa-manager.task")
+    val modelFile = layout.projectDirectory.file("src/main/assets/models/pa-manager.litertlm")
     inputs.file(modelFile).optional()
     doLast {
         val file = modelFile.asFile
         check(file.isFile && file.length() >= 50L * 1024 * 1024) {
-            "Release requires assets/models/pa-manager.task (a real MediaPipe model, not a placeholder)."
+            "Release requires assets/models/pa-manager.litertlm (a real LiteRT-LM model, not a placeholder)."
         }
     }
 }
