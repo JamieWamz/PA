@@ -161,6 +161,18 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         container.settingsRepository.setThemeMode(mode)
     }
 
+    fun setDailyBriefing(enabled: Boolean, hour: Int) = viewModelScope.launch {
+        runCatching { container.settingsRepository.setDailyBriefing(enabled, hour) }
+            .onSuccess {
+                _message.value = if (enabled) {
+                    "Daily briefing scheduled"
+                } else {
+                    "Daily briefing disabled"
+                }
+            }
+            .onFailure { _message.value = it.message ?: "Could not update briefing schedule" }
+    }
+
     fun clearMessage() {
         _message.value = null
     }
@@ -173,4 +185,3 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 }
-

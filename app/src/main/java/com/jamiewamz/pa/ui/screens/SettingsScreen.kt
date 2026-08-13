@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -25,10 +26,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,6 +45,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.jamiewamz.pa.core.settings.AppSettings
 import com.jamiewamz.pa.core.settings.ThemeMode
 import com.jamiewamz.pa.ui.RootStatus
+import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(
@@ -50,6 +54,7 @@ fun SettingsScreen(
     onBiometricChanged: (Boolean) -> Unit,
     onLockTimeoutChanged: (Long) -> Unit,
     onThemeChanged: (ThemeMode) -> Unit,
+    onDailyBriefingChanged: (Boolean, Int) -> Unit,
     onCheckRoot: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -97,6 +102,40 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+        }
+        item {
+            var selectedHour by remember(appSettings.dailyBriefingHour) {
+                mutableFloatStateOf(appSettings.dailyBriefingHour.toFloat())
+            }
+            SettingsCard(Icons.Outlined.Schedule, "Daily AI briefing") {
+                SettingSwitch(
+                    title = "Scheduled local briefing",
+                    subtitle = "Generate an on-device summary once a day",
+                    checked = appSettings.dailyBriefingEnabled,
+                    onCheckedChange = {
+                        onDailyBriefingChanged(it, selectedHour.roundToInt())
+                    },
+                )
+                Text(
+                    "Run around ${formatHour(selectedHour.roundToInt())}",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Slider(
+                    value = selectedHour,
+                    onValueChange = { selectedHour = it },
+                    onValueChangeFinished = {
+                        onDailyBriefingChanged(true, selectedHour.roundToInt())
+                    },
+                    valueRange = 0f..23f,
+                    steps = 22,
+                    enabled = appSettings.dailyBriefingEnabled,
+                )
+                Text(
+                    "Android may defer the exact time to protect battery. Generation remains fully offline.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
         item {
@@ -222,3 +261,12 @@ private fun hasNotificationAccess(context: Context): Boolean =
 private fun hasUsageAccess(context: Context): Boolean = context.getSystemService(AppOpsManager::class.java)
     .checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName) ==
     AppOpsManager.MODE_ALLOWED
+
+private fun formatHour(hour: Int): String {
+    val normalized = hour.coerceIn(0, 23)
+    val displayHour = when (val value = normalized % 12) {
+        0 -> 12
+        else -> value
+    }
+    return "$displayHour:00 ${if (normalized < 12) "AM" else "PM"}"
+}

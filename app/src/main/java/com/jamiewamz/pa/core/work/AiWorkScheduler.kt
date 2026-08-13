@@ -12,14 +12,17 @@ import java.util.concurrent.TimeUnit
 object AiWorkScheduler {
     private const val UNIQUE_WORK_NAME = "pa-daily-local-briefing"
 
-    fun schedule(context: Context, hour: Int = 7) {
+    fun configure(context: Context, enabled: Boolean, hour: Int) {
         require(hour in 0..23)
-        val now = ZonedDateTime.now()
-        var nextRun = now.toLocalDate().atTime(hour, 0).atZone(now.zone)
-        if (!nextRun.isAfter(now)) nextRun = nextRun.plusDays(1)
+        val workManager = WorkManager.getInstance(context)
+        if (!enabled) {
+            workManager.cancelUniqueWork(UNIQUE_WORK_NAME)
+            return
+        }
 
+        val now = ZonedDateTime.now()
         val request = PeriodicWorkRequestBuilder<DailyBriefingWorker>(24, TimeUnit.HOURS)
-            .setInitialDelay(Duration.between(now, nextRun))
+            .setInitialDelay(delayUntilNextRun(now, hour))
             .setConstraints(
                 Constraints.Builder()
                     .setRequiresBatteryNotLow(true)
@@ -27,11 +30,17 @@ object AiWorkScheduler {
                     .build(),
             )
             .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        workManager.enqueueUniquePeriodicWork(
             UNIQUE_WORK_NAME,
             ExistingPeriodicWorkPolicy.UPDATE,
             request,
         )
     }
-}
 
+    internal fun delayUntilNextRun(now: ZonedDateTime, hour: Int): Duration {
+        require(hour in 0..23)
+        var nextRun = now.toLocalDate().atTime(hour, 0).atZone(now.zone)
+        if (!nextRun.isAfter(now)) nextRun = nextRun.plusDays(1)
+        return Duration.between(now, nextRun)
+    }
+}

@@ -195,6 +195,7 @@ private fun MainContent(viewModel: MainViewModel) {
                     onBiometricChanged = viewModel::setBiometric,
                     onLockTimeoutChanged = viewModel::setLockTimeout,
                     onThemeChanged = viewModel::setTheme,
+                    onDailyBriefingChanged = viewModel::setDailyBriefing,
                     onCheckRoot = viewModel::checkRoot,
                 )
             }
