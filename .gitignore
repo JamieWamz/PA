@@ -1,0 +1,16 @@
+*.iml
+.gradle/
+.idea/
+.kotlin/
+local.properties
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.jks
+*.keystore
+*.hprof
+app/src/main/assets/models/*.task
+app/src/main/assets/models/*.litertlm
+webServerApiSettings.json
+

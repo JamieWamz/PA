@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">PA</string>
+    <string name="notification_listener_label">PA unified inbox</string>
+    <string name="biometric_title">Unlock PA</string>
+    <string name="biometric_subtitle">Authenticate to access your private workspace</string>
+</resources>
+
