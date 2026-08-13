@@ -9,12 +9,16 @@ standards-compatible CSV through Android's system file picker.
 
 ## Download
 
-[**⬇ Download PA v0.1.0 APK**](https://github.com/JamieWamz/PA/raw/refs/heads/main/PA-v0.1.0-sideload.apk)
+[**⬇ Download PA v0.2.0 APK**](https://github.com/JamieWamz/PA/raw/refs/heads/main/PA-v0.2.0-sideload.apk)
 
 This is the verified, minified ARM64 sideload build for the Galaxy S21+.
 It is signed with the standard Android debug certificate for personal installation.
 
-**SHA-256:** `329d0bacb0ce892cb65b29af678a89e428b4c2167be92312112bdd6108e4cf01`
+**SHA-256:** `f6bf509d33b6b7fa6471aa249d3a04b8b23292d06f3857a67d50fafee9f60bb1`
+
+Version 0.2.0 adds existing-SMS indexing, active-notification backfill,
+contact-name matching for mobile-money alerts, PDF/CSV ledger export, internet
+capability, and searchable/filterable inbox and ledger screens.
 
 The large LiteRT-LM model is not embedded in this download. All other features
 work offline; AI generation becomes available in builds containing the licensed
