@@ -108,3 +108,19 @@ ksp {
     arg("room.incremental", "true")
 }
 
+val verifyBundledModel by tasks.registering {
+    group = "verification"
+    description = "Ensures release APKs contain a usable offline LLM model."
+    val modelFile = layout.projectDirectory.file("src/main/assets/models/pa-manager.task")
+    inputs.file(modelFile).optional()
+    doLast {
+        val file = modelFile.asFile
+        check(file.isFile && file.length() >= 50L * 1024 * 1024) {
+            "Release requires assets/models/pa-manager.task (a real MediaPipe model, not a placeholder)."
+        }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(verifyBundledModel)
+}

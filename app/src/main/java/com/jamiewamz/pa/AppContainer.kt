@@ -10,6 +10,10 @@ import com.jamiewamz.pa.data.repository.LedgerRepository
 import com.jamiewamz.pa.data.repository.NotificationRepository
 import com.jamiewamz.pa.feature.root.RootAutomationManager
 import com.jamiewamz.pa.feature.root.RootShell
+import com.jamiewamz.pa.feature.ai.AiContextSynthesizer
+import com.jamiewamz.pa.feature.ai.AiManager
+import com.jamiewamz.pa.feature.ai.MediaPipeLocalAiEngine
+import com.jamiewamz.pa.feature.ai.UsageSummaryProvider
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
@@ -25,5 +29,17 @@ class AppContainer(context: Context) {
     val appLockController by lazy { AppLockController() }
     val rootAutomationManager by lazy {
         RootAutomationManager(appContext.packageName, RootShell())
+    }
+    val localAiEngine by lazy { MediaPipeLocalAiEngine(appContext) }
+    val aiManager by lazy {
+        AiManager(
+            notifications = notificationRepository,
+            ledger = ledgerRepository,
+            focus = focusRepository,
+            insights = insightRepository,
+            usage = UsageSummaryProvider(appContext),
+            synthesizer = AiContextSynthesizer(),
+            engine = localAiEngine,
+        )
     }
 }
